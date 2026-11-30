@@ -100,8 +100,8 @@ export function MenuGrid({ onSelectGame, onOpenStats, onHide, bestScores }: Menu
       </div>
 
       <div className="pt-[10px] text-center leading-tight">
-        <p className="text-[12px] font-medium text-[#78808c] tracking-wide">
-          1–9 / CLICK &nbsp;&nbsp; ESC = HIDE
+        <p className="text-[11px] font-medium text-[#78808c] tracking-wide">
+          1–9 / CLICK &nbsp;·&nbsp; ESC HIDE &nbsp;·&nbsp; ~ CLOSE
         </p>
         <p className="text-[11px] text-[#646c78] mt-[2px]">
           drag anywhere to move &nbsp;·&nbsp; right-click hides

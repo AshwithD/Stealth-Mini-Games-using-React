@@ -120,6 +120,7 @@ ipcMain.on('stealth:close', () => {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.close();
   }
+  app.quit();
 });
 
 const gotLock = app.requestSingleInstanceLock();

@@ -38,6 +38,7 @@ export default function App() {
   const [gamePhase, setGamePhase] = useState<'playing' | 'paused' | 'gameover'>('playing');
   const [stealthSize, setStealthSize] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [closed, setClosed] = useState(false);
   const [store, setStore] = useState<StoreData>(() => loadStoreData());
 
   const desktopBridge = typeof window !== 'undefined' ? window.stealthDesktop : undefined;
@@ -65,7 +66,9 @@ export default function App() {
 
   // Sync document.body.dataset.state for predictable state inspection
   useEffect(() => {
-    if (hidden) {
+    if (closed) {
+      document.body.dataset.state = 'closed';
+    } else if (hidden) {
       document.body.dataset.state = 'hidden';
     } else if (view === 'game') {
       document.body.dataset.state = gamePhase;
@@ -73,7 +76,23 @@ export default function App() {
       document.body.dataset.state = view;
     }
     document.body.dataset.game = activeGame ?? '';
-  }, [view, activeGame, gamePhase, hidden]);
+  }, [view, activeGame, gamePhase, hidden, closed]);
+
+  const closeApp = useCallback(() => {
+    if (desktopBridge?.isDesktop) {
+      desktopBridge.close();
+      return;
+    }
+    setClosed(true);
+    setHidden(false);
+    setActiveGame(null);
+    setView('menu');
+    try {
+      window.close();
+    } catch {
+      // Browser tabs disallow script-closing unless script-opened
+    }
+  }, [desktopBridge]);
 
   const startGame = useCallback((key: GameKey) => {
     if (document.activeElement instanceof HTMLElement) {
@@ -111,9 +130,24 @@ export default function App() {
     setStore(fresh);
   }, []);
 
+  // Global [~] / Backquote direct-close shortcut across all views & games
+  useEffect(() => {
+    const onGlobalCloseKey = (e: KeyboardEvent) => {
+      if (e.key === '~' || e.key === '`' || e.code === 'Backquote') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeApp();
+      }
+    };
+    window.addEventListener('keydown', onGlobalCloseKey, true);
+    return () => window.removeEventListener('keydown', onGlobalCloseKey, true);
+  }, [closeApp]);
+
   // Global keyboard shortcuts when NOT inside an active game (game owns its own keys)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (closed) return;
+
       if (hidden) {
         if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -155,7 +189,7 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, hidden, startGame]);
+  }, [view, hidden, closed, startGame]);
 
   // Global pointer drag listeners (moves OS window in desktop .exe, inner box in browser)
   useEffect(() => {
@@ -226,6 +260,26 @@ export default function App() {
   const currentMeta = activeGame ? GAME_META.find((m) => m.key === activeGame) : null;
   const displayPx = stealthSize ? STEALTH_PX : CANVAS;
   const scale = displayPx / CANVAS;
+
+  if (closed) {
+    return (
+      <main className="w-screen h-screen bg-[#0e1015] flex items-center justify-center p-4">
+        <div className="w-[360px] h-[360px] rounded-[6px] bg-[#17191f] ring-1 ring-[#2a2f3d] flex flex-col items-center justify-center gap-3 text-center px-6">
+          <p className="text-[22px] font-bold tracking-wider text-[#eceff6]">CLOSED</p>
+          <p className="text-[12px] text-[#78808c]">
+            Application exited via [~] shortcut. You can close this tab or reopen below.
+          </p>
+          <button
+            type="button"
+            onClick={() => setClosed(false)}
+            className="mt-1 px-4 py-1.5 rounded bg-[#262a34] border border-[#3c424e] hover:border-[#58c6ff] text-[12px] font-semibold text-[#eceff6] hover:text-[#58c6ff] transition-colors cursor-pointer"
+          >
+            Reopen
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   if (hidden) {
     return (

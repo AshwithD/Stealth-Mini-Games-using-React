@@ -37,7 +37,7 @@ Launch any game instantly from the `3×3` grid or by pressing keys `1`–`9`:
 | Key | Game | Highlights | Controls |
 |:---:|------|------------|----------|
 | `1` | **Snake** | 2-move corner input queue, golden bonus fruit, `WRAP` / `WALLS` arena modes | `WASD` / `Arrows` · `M` mode · `P` pause |
-| `2` | **Type Rush** | Beveled letter keycaps, tiered word difficulty, combo multiplier, error shake | Type `A–Z` |
+| `2` | **Type Rush** | 4 rotating themed word sets (~180+ words, zero repeats), beveled keycaps, error shake | Type `A–Z` |
 | `3` | **2048** | Smooth dual-tile merge animations, 20-step undo history, endless play past 2048 | `WASD` / `Arrows` · `U` undo |
 | `4` | **Flap** | Twinkling sky, scrolling hills, shaded lipped pipes, constrained fair gap jumps | `Space` / `↑` / `W` / `Click` · `P` pause |
 | `5` | **Memory** | 3D horizontal flip animations, 8 distinct color-coded glyphs, instant mismatch clear | `Click` cards · `P` pause |
@@ -56,6 +56,7 @@ Launch any game instantly from the `3×3` grid or by pressing keys `1`–`9`:
 | Pause / Resume | `P` *(disabled in Type Rush so typing stays uninterrupted)* |
 | Return to menu (from game/stats) | `Esc` |
 | Instant Hide (collapse to `●`) | `9`, `Q`, `Esc` on menu, or **Right-click** anywhere |
+| **Directly Close Application** | **`~`** *(or `` ` `` Backquote key)* from any screen |
 | Restore from hidden dot | Click `●` or press `Esc` / `Enter` / `Space` |
 | Reposition window | Left-click and drag `> 6 px` anywhere on the widget |
 

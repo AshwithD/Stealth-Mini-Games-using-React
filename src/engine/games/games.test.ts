@@ -325,3 +325,20 @@ test('Breakout supports continuous held-key movement and prevents near-horizonta
   assert.ok(Math.abs(b.vy) >= b.speed * 0.25);
 });
 
+test('Type Rush rotates themed word sets across sessions and avoids repeating words within a session', () => {
+  const s1 = new TypeRushGame();
+  const s2 = new TypeRushGame();
+  assert.notEqual(s1.themeLabel, s2.themeLabel);
+  assert.notEqual(s1.word, s2.word);
+
+  const seen = new Set<string>([s1.word]);
+  for (let i = 0; i < 80; i++) {
+    for (const ch of s1.word) {
+      s1.handleKeyDown({ key: ch, code: `Key${ch.toUpperCase()}` });
+    }
+    assert.equal(seen.has(s1.word), false, `Repeated word "${s1.word}" inside single session`);
+    seen.add(s1.word);
+  }
+});
+
+
