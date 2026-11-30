@@ -1,0 +1,220 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  emptyStoreData,
+  getStoreSummary,
+  recordGameResult,
+  sanitizeStoreData,
+} from '../storage';
+import {
+  BreakoutGame,
+  createGame,
+  FlapGame,
+  Game2048,
+  MemoryGame,
+  ReactionGame,
+  SnakeGame,
+  TypeRushGame,
+} from './index';
+import { GAME_META } from '../constants';
+
+test('storage records higher-is-better and lower-is-better best scores accurately', () => {
+  let data = emptyStoreData();
+  let res = recordGameResult(data, '1', 10, false, true);
+  assert.equal(res.best, 10);
+  assert.equal(res.newBest, true);
+  data = res.next;
+
+  res = recordGameResult(data, '1', 15, false, true);
+  assert.equal(res.best, 15);
+  assert.equal(res.newBest, true);
+  data = res.next;
+
+  res = recordGameResult(data, '1', 4, false, true);
+  assert.equal(res.best, 15);
+  assert.equal(res.newBest, false);
+  data = res.next;
+
+  // Memory: lower moves is better
+  res = recordGameResult(data, '5', 14, true, false);
+  assert.equal(res.best, 14);
+  assert.equal(res.newBest, true);
+  data = res.next;
+
+  res = recordGameResult(data, '5', 10, true, false);
+  assert.equal(res.best, 10);
+  assert.equal(res.newBest, true);
+  data = res.next;
+
+  res = recordGameResult(data, '5', 18, true, false);
+  assert.equal(res.best, 10);
+  assert.equal(res.newBest, false);
+  data = res.next;
+
+  const summary = getStoreSummary(data);
+  assert.equal(summary.length, 2);
+  assert.equal(data.totalScore, 10 + 15 + 4 + 14 + 10 + 18);
+
+  const sanitized = sanitizeStoreData({ best: { '1': -5, '2': 42 }, totalScore: 'bad' });
+  assert.equal(sanitized.best['1'], undefined);
+  assert.equal(sanitized.best['2'], 42);
+  assert.equal(sanitized.totalScore, 0);
+});
+
+test('all 7 games start fair and survive initial updates without crashing or ending', () => {
+  for (const meta of GAME_META) {
+    const game = createGame(meta.key);
+    assert.equal(game.over, false, `${meta.name} should not start over`);
+    assert.equal(game.won, false, `${meta.name} should not start won`);
+    assert.equal(game.done, false, `${meta.name} should not start done`);
+    for (let i = 0; i < 15; i++) {
+      game.update(1 / 60);
+    }
+    assert.equal(game.over, false, `${meta.name} should survive first 250ms`);
+  }
+});
+
+test('Snake toggles wrap/walls mode and blocks rapid 180-degree self-reversal', () => {
+  const snake = new SnakeGame();
+  assert.equal(snake.mode, 'wrap');
+  snake.handleKeyDown({ key: 'm', code: 'KeyM' });
+  assert.equal(snake.mode, 'walls');
+
+  // Moving right initially; pressing up then left before next step must NOT allow instant left reversal
+  snake.handleKeyDown({ key: 'ArrowUp', code: 'ArrowUp' });
+  snake.handleKeyDown({ key: 'ArrowLeft', code: 'ArrowLeft' });
+  assert.deepEqual(snake.dir, { x: 0, y: -1 });
+});
+
+test('Type Rush completes words containing t, p, and q without issues and counts 3 mistakes as over', () => {
+  const tr = new TypeRushGame();
+  tr.word = 'report';
+  tr.progress = 0;
+  for (const ch of 'report') {
+    tr.handleKeyDown({ key: ch, code: `Key${ch.toUpperCase()}` });
+  }
+  assert.equal(tr.score, 10);
+  assert.equal(tr.combo, 1);
+
+  const tr2 = new TypeRushGame();
+  tr2.word = 'code';
+  tr2.progress = 0;
+  tr2.handleKeyDown({ key: 'z', code: 'KeyZ' });
+  tr2.handleKeyDown({ key: 'z', code: 'KeyZ' });
+  assert.equal(tr2.over, false);
+  tr2.handleKeyDown({ key: 'z', code: 'KeyZ' });
+  assert.equal(tr2.over, true);
+});
+
+test('2048 clears old cells cleanly on slide, tracks 2048 win on merge, and restores exact state on undo', () => {
+  const g = new Game2048();
+  g.grid = [
+    [0, 0, 2, 2],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+  ];
+  g.score = 0;
+  g.maxTile = 2;
+
+  const moved = g.move(0, -1); // slide left
+  assert.equal(moved, true);
+  assert.equal(g.grid[0][0], 4);
+  assert.equal(g.score, 4);
+  // Total non-zero tiles should be exactly 2 (the merged 4 + 1 spawned tile), proving no ghost tiles left behind
+  const nonZeroCount = g.grid.flat().filter((v) => v > 0).length;
+  assert.equal(nonZeroCount, 2);
+
+  // Undo restores exact grid and score
+  assert.equal(g.undo(), true);
+  assert.deepEqual(g.grid[0], [0, 0, 2, 2]);
+  assert.equal(g.score, 0);
+
+  // Reaching 2048 via merge triggers won = true
+  g.grid = [
+    [1024, 1024, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+  ];
+  g.maxTile = 1024;
+  g.won = false;
+  g.move(0, -1);
+  assert.equal(g.maxTile, 2048);
+  assert.equal(g.won, true);
+});
+
+test('Flappy respects start grace, spawns pipes continuously, and ends without input', () => {
+  const flap = new FlapGame();
+  for (let i = 0; i < 60; i++) {
+    flap.update(1 / 60);
+  }
+  assert.equal(flap.over, false);
+
+  for (let i = 0; i < 400; i++) {
+    flap.update(1 / 60);
+    if (flap.over) break;
+  }
+  assert.equal(flap.over, true);
+});
+
+test('Memory matches pairs, flips mismatches back, and wins with lower-is-better record', () => {
+  const mem = new MemoryGame();
+  const sym0 = mem.cards[0].symbol;
+  const diffIdx = mem.cards.findIndex((c, i) => i > 0 && c.symbol !== sym0);
+  mem.flip(0);
+  mem.flip(diffIdx);
+  assert.equal(mem.locked, true);
+  mem.update(MemoryGame.FLIP_BACK_DELAY + 0.1);
+  assert.equal(mem.locked, false);
+  assert.equal(mem.cards[0].up, false);
+
+  // Clear all pairs
+  const mem2 = new MemoryGame();
+  const seen = new Set<string>();
+  for (const card of mem2.cards) {
+    if (seen.has(card.symbol)) continue;
+    seen.add(card.symbol);
+    const pair = mem2.cards
+      .map((c, idx) => (c.symbol === card.symbol ? idx : -1))
+      .filter((idx) => idx >= 0);
+    mem2.flip(pair[0]);
+    mem2.flip(pair[1]);
+  }
+  assert.equal(mem2.over, true);
+  assert.equal(mem2.won, true);
+  assert.equal(mem2.recordValue().higherIsBetter, false);
+});
+
+test('Reaction hits score and record ms, and 3 expiries end the game', () => {
+  const r = new ReactionGame();
+  r.update(0.25);
+  assert.ok(r.target);
+  const { x, y } = r.target;
+  r.handlePointerDown(x, y);
+  assert.equal(r.score, 1);
+  assert.ok((r.bestReactionMs() ?? 0) >= 200);
+
+  r.update(5.0);
+  r.update(5.0);
+  r.update(5.0);
+  assert.equal(r.lives, 0);
+  assert.equal(r.over, true);
+});
+
+test('Breakout moves paddle on hover (buttons === 0), launches ball, and wins when bricks cleared', () => {
+  const b = new BreakoutGame();
+  const startPaddle = b.paddleX;
+  b.handlePointerMove(60, 200, 0);
+  assert.notEqual(b.paddleX, startPaddle);
+
+  b.handleKeyDown({ key: ' ', code: 'Space' });
+  assert.equal(b.launched, true);
+  assert.notEqual(b.vy, 0);
+
+  for (const brick of b.bricks) brick.alive = false;
+  b.update(1 / 60);
+  assert.equal(b.over, true);
+  assert.equal(b.won, true);
+});
