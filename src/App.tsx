@@ -36,7 +36,7 @@ export default function App() {
   const [activeGame, setActiveGame] = useState<GameKey | null>(initialGame);
   const [paused, setPaused] = useState(false);
   const [gamePhase, setGamePhase] = useState<'playing' | 'paused' | 'gameover'>('playing');
-  const [stealthSize, setStealthSize] = useState(false);
+  const [stealthSize, setStealthSize] = useState(true);
   const [hidden, setHidden] = useState(false);
   const [closed, setClosed] = useState(false);
   const [store, setStore] = useState<StoreData>(() => loadStoreData());
@@ -44,7 +44,7 @@ export default function App() {
   const desktopBridge = typeof window !== 'undefined' ? window.stealthDesktop : undefined;
   const isDesktop = Boolean(desktopBridge?.isDesktop);
   const windowShellRef = useRef<HTMLDivElement | null>(null);
-  const prevStealthRef = useRef(stealthSize);
+  const prevStealthRef = useRef(false);
 
   // Window offset for drag-to-move in browser mode (desktop mode moves the OS window directly)
   const [offset, setOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });

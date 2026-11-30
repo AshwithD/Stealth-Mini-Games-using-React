@@ -1,8 +1,8 @@
 const path = require('node:path');
 const { app, BrowserWindow, ipcMain, Menu, screen } = require('electron');
 
-const INITIAL_WIDTH = 372;
-const INITIAL_HEIGHT = 412;
+const INITIAL_WIDTH = 122;
+const INITIAL_HEIGHT = 154;
 
 let mainWindow = null;
 let dragState = null;
@@ -11,8 +11,8 @@ function createWindow() {
   Menu.setApplicationMenu(null);
 
   const primary = screen.getPrimaryDisplay().workArea;
-  const startX = Math.round(primary.x + (primary.width - INITIAL_WIDTH) / 2);
-  const startY = Math.round(primary.y + (primary.height - INITIAL_HEIGHT) / 2);
+  const startX = Math.round(primary.x + 12);
+  const startY = Math.round(primary.y + primary.height - INITIAL_HEIGHT - 12);
 
   mainWindow = new BrowserWindow({
     title: 'Stealth Mini Games',
