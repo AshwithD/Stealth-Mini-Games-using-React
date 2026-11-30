@@ -7,7 +7,8 @@
   "author": "Stealth Mini Games",
   "devDependencies": {
     "electron": "^33.2.1",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "rcedit": "4.0.1"
   },
   "build": {
     "appId": "com.stealth.minigames",
@@ -17,9 +18,11 @@
     },
     "files": [
       "dist/**/*",
-      "electron/**/*"
+      "electron/**/*",
+      "assets/**/*"
     ],
     "win": {
+      "icon": "assets/icon.ico",
       "target": [
         {
           "target": "portable",

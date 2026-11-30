@@ -14,8 +14,16 @@ function createWindow() {
   const startX = Math.round(primary.x + 12);
   const startY = Math.round(primary.y + primary.height - INITIAL_HEIGHT - 12);
 
+  const iconPath = path.join(
+    __dirname,
+    '..',
+    'assets',
+    process.platform === 'win32' ? 'icon.ico' : 'icon.png'
+  );
+
   mainWindow = new BrowserWindow({
     title: 'Stealth Mini Games',
+    icon: iconPath,
     x: startX,
     y: startY,
     width: INITIAL_WIDTH,
@@ -133,6 +141,10 @@ if (!gotLock) {
       mainWindow.focus();
     }
   });
+
+  if (process.platform === 'win32') {
+    app.setAppUserModelId('com.stealth.minigames');
+  }
 
   app.whenReady().then(() => {
     createWindow();

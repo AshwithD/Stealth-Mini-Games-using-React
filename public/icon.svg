@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#222631" />
+      <stop offset="100%" stop-color="#14161c" />
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#58c6ff" />
+      <stop offset="100%" stop-color="#3c4456" />
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="48" fill="url(#bg)" stroke="url(#rim)" stroke-width="10" />
+  <!-- 3x3 Stealth Grid Icon -->
+  <rect x="44" y="44" width="46" height="46" rx="11" fill="#2c3240" />
+  <circle cx="67" cy="67" r="11" fill="#48de78" />
+
+  <rect x="105" y="44" width="46" height="46" rx="11" fill="#2c3240" />
+  <rect x="117" y="56" width="22" height="22" rx="5" fill="#58c6ff" />
+
+  <rect x="166" y="44" width="46" height="46" rx="11" fill="#2c3240" />
+  <rect x="178" y="56" width="22" height="22" rx="5" fill="#f8b46e" />
+
+  <rect x="44" y="105" width="46" height="46" rx="11" fill="#2c3240" />
+  <circle cx="67" cy="128" r="11" fill="#f6ca5c" />
+
+  <rect x="105" y="105" width="46" height="46" rx="11" fill="#2c3240" />
+  <path d="M128 115 L141 128 L128 141 L115 128 Z" fill="#a688fa" />
+
+  <rect x="166" y="105" width="46" height="46" rx="11" fill="#2c3240" />
+  <circle cx="189" cy="128" r="11" fill="#f6ca5c" />
+  <circle cx="189" cy="128" r="4.5" fill="#eceff6" />
+
+  <rect x="44" y="166" width="46" height="46" rx="11" fill="#2c3240" />
+  <rect x="105" y="166" width="46" height="46" rx="11" fill="#182834" stroke="#58c6ff" stroke-width="4" />
+  <rect x="166" y="166" width="46" height="46" rx="11" fill="#3c1818" stroke="#f25c5c" stroke-width="4" />
+</svg>

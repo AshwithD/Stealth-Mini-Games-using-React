@@ -23,39 +23,63 @@ if errorlevel 1 (
 )
 
 if not exist "node_modules" (
-    echo [1/4] Installing web app dependencies...
+    echo [1/5] Installing web app dependencies...
     call npm install --no-audit --no-fund
     if errorlevel 1 goto :fail
 ) else (
-    echo [1/4] Web app dependencies already installed.
+    echo [1/5] Web app dependencies already installed.
 )
 
-echo [2/4] Building web bundle ^(dist/^)...
+echo [2/5] Building web bundle ^(dist/^)...
 call npm run build
 if errorlevel 1 goto :fail
 
-echo [3/4] Staging desktop bundle into desktop\...
+echo [3/5] Staging desktop bundle and icon assets...
 if exist "desktop\dist" rmdir /s /q "desktop\dist"
 if exist "desktop\electron" rmdir /s /q "desktop\electron"
+if exist "desktop\assets" rmdir /s /q "desktop\assets"
 xcopy "dist" "desktop\dist\" /E /I /Y /Q >nul
 if errorlevel 1 goto :fail
 xcopy "electron" "desktop\electron\" /E /I /Y /Q >nul
 if errorlevel 1 goto :fail
+xcopy "assets" "desktop\assets\" /E /I /Y /Q >nul
+if errorlevel 1 goto :fail
 
 pushd desktop
 if not exist "node_modules\electron" (
-    echo [4/4] Installing Electron & Packager ^(first run only^)...
+    echo [4/5] Installing Electron, Builder, and Icon tools ^(first run only^)...
+    call npm install --no-audit --no-fund
+    if errorlevel 1 (
+        popd
+        goto :fail
+    )
+) else if not exist "node_modules\rcedit" (
+    echo [4/5] Installing icon tool ^(rcedit^)...
     call npm install --no-audit --no-fund
     if errorlevel 1 (
         popd
         goto :fail
     )
 ) else (
-    echo [4/4] Packaging standalone StealthMiniGames.exe...
+    echo [4/5] Desktop build tools already installed.
 )
 
 set CSC_IDENTITY_AUTO_DISCOVERY=false
-call npx electron-builder --win portable
+echo [5/5] Embedding custom icon and packaging StealthMiniGames.exe...
+if exist "..\release\win-unpacked" rmdir /s /q "..\release\win-unpacked"
+call npx electron-builder --win dir
+if errorlevel 1 (
+    popd
+    goto :fail
+)
+
+call node apply-icon.cjs
+if errorlevel 1 (
+    popd
+    goto :fail
+)
+
+call npx electron-builder --win portable --prepackaged "..\release\win-unpacked"
 if errorlevel 1 (
     popd
     goto :fail
