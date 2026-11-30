@@ -40,7 +40,12 @@ export default function App() {
   const [hidden, setHidden] = useState(false);
   const [store, setStore] = useState<StoreData>(() => loadStoreData());
 
-  // Window offset for drag-to-move (delta from centered or bottom-left anchor)
+  const desktopBridge = typeof window !== 'undefined' ? window.stealthDesktop : undefined;
+  const isDesktop = Boolean(desktopBridge?.isDesktop);
+  const windowShellRef = useRef<HTMLDivElement | null>(null);
+  const prevStealthRef = useRef(stealthSize);
+
+  // Window offset for drag-to-move in browser mode (desktop mode moves the OS window directly)
   const [offset, setOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const dragRef = useRef<{
     active: boolean;
@@ -152,24 +157,31 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [view, hidden, startGame]);
 
-  // Global pointer drag listeners (mirrors DragController)
+  // Global pointer drag listeners (moves OS window in desktop .exe, inner box in browser)
   useEffect(() => {
     const onPointerMove = (e: PointerEvent) => {
       const d = dragRef.current;
       if (!d.active) return;
-      const dx = e.clientX - d.startX;
-      const dy = e.clientY - d.startY;
+      const dx = e.screenX - d.startX;
+      const dy = e.screenY - d.startY;
       if (!d.dragging && dx * dx + dy * dy > DRAG_THRESHOLD * DRAG_THRESHOLD) {
         d.dragging = true;
       }
       if (d.dragging) {
-        setOffset({ x: d.originX + dx, y: d.originY + dy });
+        if (desktopBridge?.isDesktop) {
+          desktopBridge.dragTo(e.screenX, e.screenY);
+        } else {
+          setOffset({ x: d.originX + dx, y: d.originY + dy });
+        }
       }
     };
 
     const onPointerUp = () => {
       const d = dragRef.current;
       if (d.active) {
+        if (desktopBridge?.isDesktop && d.dragging) {
+          desktopBridge.endDrag();
+        }
         d.active = false;
         // Brief delay before clearing dragging flag so child click handlers know
         window.setTimeout(() => {
@@ -184,7 +196,32 @@ export default function App() {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
     };
-  }, []);
+  }, [desktopBridge]);
+
+  // Sync Electron OS window dimensions with active stealth/normal/hidden layout
+  useEffect(() => {
+    if (!desktopBridge?.isDesktop) return;
+
+    if (hidden) {
+      desktopBridge.setLayout(40, 40, 'bottom-left');
+      prevStealthRef.current = stealthSize;
+      return;
+    }
+
+    const enteredStealth = stealthSize && !prevStealthRef.current;
+    prevStealthRef.current = stealthSize;
+
+    const rafId = window.requestAnimationFrame(() => {
+      const el = windowShellRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const targetW = stealthSize ? Math.max(122, Math.ceil(rect.width) + 8) : 372;
+      const targetH = Math.max(146, Math.ceil(rect.height) + 8);
+      desktopBridge.setLayout(targetW, targetH, enteredStealth ? 'bottom-left' : 'stay');
+    });
+
+    return () => window.cancelAnimationFrame(rafId);
+  }, [desktopBridge, hidden, stealthSize, view, activeGame]);
 
   const currentMeta = activeGame ? GAME_META.find((m) => m.key === activeGame) : null;
   const displayPx = stealthSize ? STEALTH_PX : CANVAS;
@@ -192,12 +229,18 @@ export default function App() {
 
   if (hidden) {
     return (
-      <main className="w-screen h-screen bg-[#0e1015] relative">
+      <main
+        className={`w-screen h-screen relative ${
+          isDesktop ? 'bg-transparent flex items-center justify-center' : 'bg-[#0e1015]'
+        }`}
+      >
         <button
           type="button"
           onClick={() => setHidden(false)}
           aria-label="Restore Stealth Mini Games"
-          className="fixed bottom-3 left-3 w-7 h-7 rounded-md bg-[#17191f] border border-[#2d3240] hover:border-[#58c6ff] flex items-center justify-center text-[11px] font-bold text-[#78808c] hover:text-[#58c6ff] transition-colors cursor-pointer"
+          className={`${
+            isDesktop ? '' : 'fixed bottom-3 left-3'
+          } w-7 h-7 rounded-md bg-[#17191f] border border-[#2d3240] hover:border-[#58c6ff] flex items-center justify-center text-[11px] font-bold text-[#78808c] hover:text-[#58c6ff] transition-colors cursor-pointer`}
           title="Restore Stealth Mini Games"
         >
           ●
@@ -208,8 +251,12 @@ export default function App() {
 
   return (
     <main
-      className={`w-screen h-screen bg-[#0e1015] relative overflow-hidden flex ${
-        stealthSize ? 'items-end justify-start p-3' : 'items-center justify-center p-4'
+      className={`w-screen h-screen relative overflow-hidden flex ${
+        isDesktop
+          ? 'bg-transparent items-start justify-start p-1'
+          : stealthSize
+            ? 'bg-[#0e1015] items-end justify-start p-3'
+            : 'bg-[#0e1015] items-center justify-center p-4'
       }`}
       onContextMenu={(e) => {
         e.preventDefault();
@@ -217,33 +264,43 @@ export default function App() {
       }}
     >
       <div
-        className="flex flex-col items-center gap-3"
-        style={{
-          transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
+        ref={windowShellRef}
+        className={`flex flex-col ${stealthSize ? 'items-start gap-2' : 'items-center gap-2.5'}`}
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          if (desktopBridge?.isDesktop) {
+            desktopBridge.startDrag(e.screenX, e.screenY);
+          }
+          dragRef.current = {
+            active: true,
+            dragging: false,
+            startX: e.screenX,
+            startY: e.screenY,
+            originX: offset.x,
+            originY: offset.y,
+          };
         }}
+        onClickCapture={(e) => {
+          if (dragRef.current.dragging) {
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        }}
+        style={
+          isDesktop
+            ? undefined
+            : {
+                transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
+              }
+        }
       >
         {/* Stealth Borderless Game Box */}
         <section
           aria-label="Stealth Mini Games Window"
-          onPointerDown={(e) => {
-            if (e.button !== 0) return;
-            dragRef.current = {
-              active: true,
-              dragging: false,
-              startX: e.clientX,
-              startY: e.clientY,
-              originX: offset.x,
-              originY: offset.y,
-            };
-          }}
-          onClickCapture={(e) => {
-            if (dragRef.current.dragging) {
-              e.stopPropagation();
-              e.preventDefault();
-            }
-          }}
           style={{ width: displayPx, height: displayPx }}
-          className="relative overflow-hidden rounded-[6px] bg-[#17191f] shadow-[0_18px_50px_rgba(0,0,0,0.65)] ring-1 ring-[#2a2f3d]"
+          className={`relative overflow-hidden rounded-[6px] bg-[#17191f] ring-1 ring-[#2a2f3d] ${
+            isDesktop ? '' : 'shadow-[0_18px_50px_rgba(0,0,0,0.65)]'
+          }`}
         >
           <div
             style={{
@@ -258,6 +315,7 @@ export default function App() {
                 onSelectGame={startGame}
                 onOpenStats={() => setView('stats')}
                 onHide={() => setHidden(true)}
+                bestScores={store.best}
               />
             )}
             {view === 'stats' && (
@@ -284,6 +342,10 @@ export default function App() {
         <div
           className={`flex flex-col gap-1.5 text-[12px] text-[#78808c] ${
             stealthSize ? 'items-start' : 'w-[360px]'
+          } ${
+            isDesktop
+              ? 'bg-[#12141a]/95 border border-[#262b36] rounded-[6px] px-2 py-1.5 cursor-grab active:cursor-grabbing'
+              : ''
           }`}
         >
           <div className="flex items-center justify-between gap-2 w-full">
@@ -332,11 +394,25 @@ export default function App() {
               )}
             </div>
 
-            {!stealthSize && (
-              <span className="whitespace-nowrap text-[11px] text-[#68707d]">
-                Silent · Zero Audio
-              </span>
-            )}
+            <div className="flex items-center gap-1.5">
+              {!stealthSize && (
+                <span className="whitespace-nowrap text-[11px] text-[#68707d]">
+                  Silent · Zero Audio
+                </span>
+              )}
+              {isDesktop && !stealthSize && (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => desktopBridge?.close()}
+                  aria-label="Close application"
+                  title="Close application"
+                  className="px-1.5 py-0.5 rounded bg-[#1b1e26] border border-[#2d3240] hover:border-[#f25c5c] text-[#9aa4b4] hover:text-[#f25c5c] text-[11px] font-bold leading-none transition-colors cursor-pointer"
+                >
+                  ×
+                </button>
+              )}
+            </div>
           </div>
 
           {!stealthSize && view === 'game' && currentMeta && (

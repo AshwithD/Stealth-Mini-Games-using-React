@@ -1,5 +1,6 @@
 import { CANVAS, COLORS, TILE_COLORS } from '../constants';
-import { clearCanvas, drawRoundRect, drawText } from '../canvasHelpers';
+import { clearCanvas, drawBevelRect, drawRoundRect, drawText } from '../canvasHelpers';
+import { EffectsPool } from '../effects';
 import { GameEndRecord, GameInputKey, MiniGame } from './types';
 
 interface AnimTile {
@@ -8,6 +9,7 @@ interface AnimTile {
   value: number;
   merge: boolean;
   isNew?: boolean;
+  underlay?: boolean;
 }
 
 interface HistoryEntry {
@@ -17,7 +19,7 @@ interface HistoryEntry {
   won: boolean;
 }
 
-const ANIM_DURATION = 0.14; // seconds
+const ANIM_DURATION = 0.14;
 const UNDO_LIMIT = 20;
 
 export class Game2048 implements MiniGame {
@@ -25,9 +27,9 @@ export class Game2048 implements MiniGame {
   readonly name = '2048';
 
   readonly gap = 10;
-  readonly tile = 68;
-  readonly ox = 29;
-  readonly oy = 48;
+  readonly tile = 66;
+  readonly ox = 33;
+  readonly oy = 52;
 
   grid: number[][] = [];
   score = 0;
@@ -40,6 +42,7 @@ export class Game2048 implements MiniGame {
 
   anim: { t: number; dur: number; tiles: AnimTile[] } | null = null;
   history: HistoryEntry[] = [];
+  private effects = new EffectsPool(64, 12, 6);
 
   constructor() {
     this.reset();
@@ -54,6 +57,7 @@ export class Game2048 implements MiniGame {
     this.done = false;
     this.anim = null;
     this.history = [];
+    this.effects.clear();
     this.addTile();
     this.addTile();
   }
@@ -75,7 +79,7 @@ export class Game2048 implements MiniGame {
 
   private slideLine(values: number[]): {
     outValues: number[];
-    outSrc: number[];
+    outSrcs: number[][];
     outMerge: boolean[];
     gained: number;
   } {
@@ -84,7 +88,7 @@ export class Game2048 implements MiniGame {
       if (values[i] !== 0) nonzero.push({ idx: i, val: values[i] });
     }
     const outValues: number[] = [];
-    const outSrc: number[] = [];
+    const outSrcs: number[][] = [];
     const outMerge: boolean[] = [];
     let gained = 0;
 
@@ -94,27 +98,26 @@ export class Game2048 implements MiniGame {
         const merged = nonzero[i].val * 2;
         gained += merged;
         outValues.push(merged);
-        outSrc.push(nonzero[i].idx);
+        outSrcs.push([nonzero[i].idx, nonzero[i + 1].idx]);
         outMerge.push(true);
         i += 2;
       } else {
         outValues.push(nonzero[i].val);
-        outSrc.push(nonzero[i].idx);
+        outSrcs.push([nonzero[i].idx]);
         outMerge.push(false);
         i += 1;
       }
     }
     while (outValues.length < 4) {
       outValues.push(0);
-      outSrc.push(-1);
+      outSrcs.push([]);
       outMerge.push(false);
     }
-    return { outValues, outSrc, outMerge, gained };
+    return { outValues, outSrcs, outMerge, gained };
   }
 
   move(dr: number, dc: number): boolean {
     if (this.over) return false;
-    // Complete any in-flight animation cleanly if player plays quickly
     if (this.anim) {
       this.anim = null;
     }
@@ -131,7 +134,7 @@ export class Game2048 implements MiniGame {
 
     const processLine = (slots: [number, number][]) => {
       const values = slots.map(([r, c]) => this.grid[r][c]);
-      const { outValues, outSrc, outMerge, gained } = this.slideLine(values);
+      const { outValues, outSrcs, outMerge, gained } = this.slideLine(values);
       totalGained += gained;
       for (let j = 0; j < 4; j++) {
         const [tr, tc] = slots[j];
@@ -139,12 +142,37 @@ export class Game2048 implements MiniGame {
         nextGrid[tr][tc] = v;
         if (v > 0) {
           nextMax = Math.max(nextMax, v);
-          moves.push({
-            from: slots[outSrc[j]],
-            to: [tr, tc],
-            value: v,
-            merge: outMerge[j],
-          });
+          if (outMerge[j]) {
+            const half = v / 2;
+            for (const srcIdx of outSrcs[j]) {
+              moves.push({
+                from: slots[srcIdx],
+                to: [tr, tc],
+                value: half,
+                merge: false,
+                underlay: true,
+              });
+            }
+            moves.push({
+              from: [tr, tc],
+              to: [tr, tc],
+              value: v,
+              merge: true,
+            });
+            const [cx, cy] = this.tileCenter(tr, tc);
+            const tileCol = TILE_COLORS[v] ?? COLORS.YELLOW;
+            this.effects.burst(cx, cy, tileCol, v >= 64 ? 10 : 6, { speed: 85, size: 2.8 });
+            if (v >= 16) {
+              this.effects.popup(cx, cy - 10, `+${v}`, tileCol, 15, 0.55);
+            }
+          } else {
+            moves.push({
+              from: slots[outSrcs[j][0]],
+              to: [tr, tc],
+              value: v,
+              merge: false,
+            });
+          }
         }
       }
     };
@@ -205,7 +233,11 @@ export class Game2048 implements MiniGame {
     }
 
     this.anim = { t: 0, dur: ANIM_DURATION, tiles: moves };
-    if (this.maxTile >= 2048) {
+    if (this.maxTile >= 2048 && !prevWon) {
+      this.won = true;
+      this.effects.popup(CANVAS / 2, 160, '2048!', COLORS.YELLOW, 24, 1.0);
+      this.effects.burst(CANVAS / 2, 180, COLORS.YELLOW, 18, { speed: 140 });
+    } else if (this.maxTile >= 2048) {
       this.won = true;
     }
     this.checkOver();
@@ -266,6 +298,7 @@ export class Game2048 implements MiniGame {
   }
 
   update(dt: number): void {
+    this.effects.update(dt);
     if (this.anim) {
       this.anim.t += dt;
       if (this.anim.t >= this.anim.dur) {
@@ -298,10 +331,21 @@ export class Game2048 implements MiniGame {
   ): void {
     const size = this.tile * scale;
     const color = TILE_COLORS[value] ?? '#231e2d';
-    drawRoundRect(ctx, cx - size / 2, cy - size / 2, size, size, 10, color);
-    const fs = value >= 1000 ? 20 : value >= 100 ? 26 : 32;
+    if (value >= 128) {
+      drawRoundRect(
+        ctx,
+        cx - size / 2 - 2,
+        cy - size / 2 - 2,
+        size + 4,
+        size + 4,
+        12,
+        'rgba(250, 176, 84, 0.22)'
+      );
+    }
+    drawBevelRect(ctx, cx - size / 2, cy - size / 2, size, size, 9, color);
+    const fs = value >= 1000 ? 20 : value >= 100 ? 25 : 31;
     const fg = value === 2 || value === 4 ? '#282832' : COLORS.FG;
-    drawText(ctx, String(value), cx, cy, fs, fg, {
+    drawText(ctx, String(value), cx, cy + 1, fs, fg, {
       bold: true,
       align: 'center',
       baseline: 'middle',
@@ -311,7 +355,21 @@ export class Game2048 implements MiniGame {
   draw(ctx: CanvasRenderingContext2D): void {
     clearCanvas(ctx);
 
-    // Draw background slots
+    // Recessed board frame
+    const boardW = 4 * this.tile + 3 * this.gap + 16;
+    drawRoundRect(
+      ctx,
+      this.ox - 8,
+      this.oy - 8,
+      boardW,
+      boardW,
+      14,
+      '#20242d',
+      '#343946',
+      1.5
+    );
+
+    // Background slots
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 4; c++) {
         const [cx, cy] = this.tileCenter(r, c);
@@ -321,7 +379,7 @@ export class Game2048 implements MiniGame {
           cy - this.tile / 2,
           this.tile,
           this.tile,
-          10,
+          9,
           COLORS.GRID_D
         );
       }
@@ -330,18 +388,30 @@ export class Game2048 implements MiniGame {
     if (this.anim) {
       const frac = Math.min(1, this.anim.t / this.anim.dur);
       const ease = 1 - Math.pow(1 - frac, 2);
-      for (const t of this.anim.tiles) {
-        const [fx, fy] = this.tileCenter(t.from[0], t.from[1]);
-        const [tx, ty] = this.tileCenter(t.to[0], t.to[1]);
-        const cx = fx + (tx - fx) * ease;
-        const cy = fy + (ty - fy) * ease;
-        let scale = 1;
-        if (t.isNew) {
-          scale = 0.55 + 0.45 * ease;
-        } else if (t.merge) {
-          scale = 1 + 0.16 * Math.sin(frac * Math.PI);
+
+      // Draw sliding tiles first, then merged/new tiles on top
+      for (const pass of [0, 1]) {
+        for (const t of this.anim.tiles) {
+          const isOverlay = Boolean(t.merge || t.isNew);
+          if ((pass === 0 && isOverlay) || (pass === 1 && !isOverlay)) continue;
+          if (t.underlay && frac > 0.72) continue;
+
+          const [fx, fy] = this.tileCenter(t.from[0], t.from[1]);
+          const [tx, ty] = this.tileCenter(t.to[0], t.to[1]);
+          const cx = fx + (tx - fx) * ease;
+          const cy = fy + (ty - fy) * ease;
+          let scale = 1;
+          if (t.isNew) {
+            if (frac < 0.35) continue;
+            const nf = (frac - 0.35) / 0.65;
+            scale = 0.55 + 0.45 * nf;
+          } else if (t.merge) {
+            if (frac < 0.55) continue;
+            const mf = (frac - 0.55) / 0.45;
+            scale = 1 + 0.16 * Math.sin(mf * Math.PI);
+          }
+          this.drawTile(ctx, cx, cy, t.value, scale);
         }
-        this.drawTile(ctx, cx, cy, t.value, scale);
       }
     } else {
       for (let r = 0; r < 4; r++) {
@@ -355,15 +425,17 @@ export class Game2048 implements MiniGame {
       }
     }
 
-    drawText(ctx, `P ${this.score}`, 20, 14, 24, COLORS.FG, { bold: true });
+    drawText(ctx, `P ${this.score}`, 25, 14, 22, COLORS.FG, { bold: true });
     drawText(
       ctx,
-      this.won ? '2048! · U:undo' : 'U:undo',
-      CANVAS - 20,
-      18,
-      16,
+      this.won ? `2048! · U:undo (${this.history.length})` : `U:undo (${this.history.length})`,
+      CANVAS - 25,
+      17,
+      15,
       this.won ? COLORS.YELLOW : COLORS.DIM,
       { bold: this.won, align: 'right' }
     );
+
+    this.effects.draw(ctx);
   }
 }

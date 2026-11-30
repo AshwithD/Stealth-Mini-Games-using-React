@@ -34,3 +34,14 @@ Run unit tests:
 ```bash
 npx --yes tsx --test src/engine/games/games.test.ts
 ```
+
+## Build Standalone Windows `.exe`
+
+Double-click `build_exe.bat` (or run it from Command Prompt) on Windows with Node.js installed:
+
+```bat
+build_exe.bat
+```
+
+This builds the app and outputs `release\StealthMiniGames.exe`, launching a frameless, draggable `360×360` stealth window (with `114×114` 3 cm mode support).
+

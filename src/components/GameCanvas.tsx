@@ -104,6 +104,7 @@ export function GameCanvas({
 
         const ctx = canvasRef.current?.getContext('2d');
         if (ctx) {
+          ctx.setTransform(2, 0, 0, 2, 0, 0);
           g.draw(ctx);
         }
       }
@@ -125,6 +126,10 @@ export function GameCanvas({
         e.key === ' '
       ) {
         e.preventDefault();
+      }
+
+      if (e.repeat) {
+        return;
       }
 
       if (e.key === 'Escape') {
@@ -166,10 +171,37 @@ export function GameCanvas({
       }
     };
 
+    const handleKeyUp = (e: KeyboardEvent) => {
+      const g = gameRef.current;
+      if (!g) return;
+      g.handleKeyUp?.({ key: e.key, code: e.code });
+    };
+
+    const handleWindowBlur = () => {
+      const g = gameRef.current;
+      if (!g?.handleKeyUp) return;
+      for (const k of [
+        { key: 'ArrowLeft', code: 'ArrowLeft' },
+        { key: 'ArrowRight', code: 'ArrowRight' },
+        { key: 'ArrowUp', code: 'ArrowUp' },
+        { key: 'ArrowDown', code: 'ArrowDown' },
+        { key: 'a', code: 'KeyA' },
+        { key: 'd', code: 'KeyD' },
+        { key: 'w', code: 'KeyW' },
+        { key: 's', code: 'KeyS' },
+      ]) {
+        g.handleKeyUp(k);
+      }
+    };
+
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleWindowBlur);
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleWindowBlur);
     };
   }, [gameKey, restartToken]);
 
@@ -187,8 +219,8 @@ export function GameCanvas({
     <div className="relative w-[360px] h-[360px] bg-[#17191f]" data-testid="game-stage">
       <canvas
         ref={canvasRef}
-        width={CANVAS}
-        height={CANVAS}
+        width={CANVAS * 2}
+        height={CANVAS * 2}
         data-testid="game-canvas"
         className="block w-[360px] h-[360px] cursor-crosshair"
         onPointerDown={(e) => {

@@ -218,3 +218,110 @@ test('Breakout moves paddle on hover (buttons === 0), launches ball, and wins wh
   assert.equal(b.over, true);
   assert.equal(b.won, true);
 });
+
+test('Snake 2-move dirQueue executes rapid corner turn cleanly without reversing', () => {
+  const snake = new SnakeGame();
+  const startHead = { ...snake.body[0] };
+  // Moving right initially; queue Up then Left inside one step interval
+  snake.handleKeyDown({ key: 'ArrowUp', code: 'ArrowUp' });
+  snake.handleKeyDown({ key: 'ArrowLeft', code: 'ArrowLeft' });
+  assert.deepEqual(snake.dir, { x: 0, y: -1 });
+
+  snake.step(); // step 1: goes Up
+  assert.deepEqual(snake.body[0], { x: startHead.x, y: startHead.y - 1 });
+  assert.deepEqual(snake.dir, { x: -1, y: 0 });
+
+  snake.step(); // step 2: goes Left
+  assert.deepEqual(snake.body[0], { x: startHead.x - 1, y: startHead.y - 1 });
+  assert.equal(snake.over, false);
+});
+
+test('Type Rush deals a fresh word on timeout instead of repeating the same word', () => {
+  const tr = new TypeRushGame();
+  tr.word = 'zzcustom';
+  tr.pool = ['alpha', 'bravo'];
+  tr.update(tr.timeTotal + 0.05);
+  assert.equal(tr.mistakes, 1);
+  assert.notEqual(tr.word, 'zzcustom');
+  assert.equal(tr.over, false);
+});
+
+test('2048 records both merging source tiles as underlay animations beneath the merged pop', () => {
+  const g = new Game2048();
+  g.grid = [
+    [2, 0, 2, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+  ];
+  g.move(0, -1);
+  assert.ok(g.anim);
+  const underlays = g.anim.tiles.filter((t) => t.underlay);
+  const merges = g.anim.tiles.filter((t) => t.merge);
+  assert.equal(underlays.length, 2);
+  assert.equal(merges.length, 1);
+  assert.equal(merges[0].value, 4);
+});
+
+test('Flappy constrains consecutive pipe gapY deltas for fair playability', () => {
+  const flap = new FlapGame();
+  for (let i = 0; i < 12; i++) {
+    flap.pipes.push((flap as unknown as { createPipe(): { x: number; gapY: number; gap: number; passed: boolean } }).createPipe());
+  }
+  for (let i = 1; i < flap.pipes.length; i++) {
+    const delta = Math.abs(flap.pipes[i].gapY - flap.pipes[i - 1].gapY);
+    assert.ok(delta <= 110.5, `Pipe delta ${delta} exceeded 110px`);
+  }
+});
+
+test('Memory pointer click dismisses mismatch lock immediately and flips the new card', () => {
+  const mem = new MemoryGame();
+  const sym0 = mem.cards[0].symbol;
+  const diffIdx = mem.cards.findIndex((c, i) => i > 0 && c.symbol !== sym0);
+  const thirdIdx = mem.cards.findIndex((c, i) => i > 0 && i !== diffIdx);
+  mem.flip(0);
+  mem.flip(diffIdx);
+  assert.equal(mem.locked, true);
+
+  const rect = mem.cardRect(thirdIdx);
+  mem.handlePointerDown(rect.x + rect.w / 2, rect.y + rect.h / 2);
+  assert.equal(mem.locked, false);
+  assert.equal(mem.cards[0].up, false);
+  assert.equal(mem.cards[diffIdx].up, false);
+  assert.equal(mem.cards[thirdIdx].up, true);
+});
+
+test('Reaction penalizes misclicks by reducing remaining target time without losing a life directly', () => {
+  const r = new ReactionGame();
+  assert.ok(r.target);
+  const before = r.lifeLeft;
+  // Click far corner away from target (MARGIN = 56 keeps target inside [56, 304])
+  r.handlePointerDown(5, 5);
+  assert.ok(r.lifeLeft < before);
+  assert.equal(r.lives, 3);
+  assert.equal(r.score, 0);
+});
+
+test('Breakout supports continuous held-key movement and prevents near-horizontal ball traps', () => {
+  const b = new BreakoutGame();
+  const x0 = b.paddleX;
+  b.handleKeyDown({ key: 'ArrowRight', code: 'ArrowRight' });
+  const afterDown = b.paddleX;
+  assert.ok(afterDown > x0);
+  b.update(0.1);
+  assert.ok(b.paddleX > afterDown);
+  const afterHold = b.paddleX;
+  b.handleKeyUp({ key: 'ArrowRight', code: 'ArrowRight' });
+  b.update(0.1);
+  assert.equal(b.paddleX, afterHold);
+
+  // Verify brick bounce enforces minimum vertical velocity
+  b.launched = true;
+  const targetBrick = b.bricks[0];
+  b.ball = { x: targetBrick.x - 2, y: targetBrick.y + 8 };
+  b.vx = 200;
+  b.vy = 2;
+  b.update(0.02);
+  assert.ok(Math.abs(b.vy) >= b.speed * 0.25);
+});
+

@@ -1,0 +1,35 @@
+{
+  "name": "stealth-mini-games-desktop",
+  "version": "3.1.0",
+  "private": true,
+  "description": "Portable Windows desktop wrapper for Stealth Mini Games",
+  "main": "electron/main.cjs",
+  "author": "Stealth Mini Games",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.stealth.minigames",
+    "productName": "StealthMiniGames",
+    "directories": {
+      "output": "../release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "StealthMiniGames.exe",
+      "signAndEditExecutable": false
+    }
+  }
+}

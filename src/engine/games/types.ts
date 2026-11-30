@@ -25,6 +25,7 @@ export interface MiniGame {
   reset(): void;
   update(dt: number): void;
   handleKeyDown(input: GameInputKey): void;
+  handleKeyUp?(input: GameInputKey): void;
   handlePointerDown(x: number, y: number): void;
   handlePointerMove(x: number, y: number, buttons: number): void;
   draw(ctx: CanvasRenderingContext2D): void;

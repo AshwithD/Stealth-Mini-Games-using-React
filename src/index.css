@@ -12,6 +12,12 @@
     color: #eceff6;
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
+
+  html.desktop-mode,
+  html.desktop-mode body,
+  html.desktop-mode #root {
+    background-color: transparent !important;
+  }
 }
 
 .tabular-nums {

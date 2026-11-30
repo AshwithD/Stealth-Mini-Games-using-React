@@ -7,6 +7,16 @@ interface StatsViewProps {
   onReset: () => void;
 }
 
+const GAME_ACCENT: Record<string, string> = {
+  '1': '#48de78',
+  '2': '#58c6ff',
+  '3': '#f8b46e',
+  '4': '#f6ca5c',
+  '5': '#a688fa',
+  '6': '#f6ca5c',
+  '7': '#f09260',
+};
+
 export function StatsView({ store, onBack, onReset }: StatsViewProps) {
   const summaryMap = new Map(getStoreSummary(store).map((r) => [r.key, r]));
   const hasAny = getStoreSummary(store).length > 0;
@@ -50,9 +60,15 @@ export function StatsView({ store, onBack, onReset }: StatsViewProps) {
           return (
             <div
               key={meta.key}
-              className="grid grid-cols-[74px_1fr_58px_54px] items-center px-2.5 py-[5px] rounded-[8px] bg-[#21252e] text-[12px] tabular-nums"
+              className="grid grid-cols-[84px_1fr_54px_50px] items-center px-2.5 py-[5px] rounded-[8px] bg-[#21252e] border border-[#2c313d] text-[12px] tabular-nums"
             >
-              <span className="font-bold text-[#eceff6] truncate">{meta.label}</span>
+              <span className="flex items-center gap-1.5 font-bold text-[#eceff6] truncate">
+                <span
+                  className="w-[6px] h-[6px] rounded-full shrink-0"
+                  style={{ backgroundColor: GAME_ACCENT[meta.key] ?? '#58c6ff' }}
+                />
+                {meta.label}
+              </span>
               <span className="text-[#58c6ff] font-semibold">
                 best {bestText}
               </span>
