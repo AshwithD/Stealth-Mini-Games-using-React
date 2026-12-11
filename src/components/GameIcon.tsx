@@ -30,13 +30,24 @@ export function GameIcon({ kind }: GameIconProps) {
           </text>
         </svg>
       );
-    case 'grid':
+    case 'tictactoe':
       return (
-        <svg viewBox="0 0 28 28" className="w-7 h-7" aria-hidden="true">
-          <rect x="2" y="2" width="10" height="10" rx="2.5" fill="#e6e8ee" />
-          <rect x="15" y="2" width="10" height="10" rx="2.5" fill="#d8d0c0" />
-          <rect x="2" y="15" width="10" height="10" rx="2.5" fill="#3a3f4d" />
-          <rect x="15" y="15" width="10" height="10" rx="2.5" fill="#f8b46e" />
+        <svg viewBox="0 0 32 28" className="w-8 h-6" aria-hidden="true">
+          <path
+            d="M4 6 L13 15 M13 6 L4 15"
+            stroke="#58c6ff"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+          <circle
+            cx="23"
+            cy="18.5"
+            r="5.5"
+            fill="none"
+            stroke="#f88462"
+            strokeWidth="3.2"
+          />
+          <line x1="16" y1="4" x2="16" y2="24" stroke="#4c5466" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       );
     case 'flap':

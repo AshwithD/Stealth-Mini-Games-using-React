@@ -1,5 +1,5 @@
 {
   "name": "Stealth Mini Games",
-  "description": "A tiny, silent, borderless 7-game arcade collection (Snake, Type Rush, 2048, Flappy, Memory, Reaction, Breakout) with drag-to-move, 3 cm stealth mode, and local best scores.",
+  "description": "A tiny, silent, borderless 7-game arcade collection (Snake, Type Rush, Tic-Tac-Toe, Flappy, Memory, Reaction, Breakout) with drag-to-move, 3 cm stealth mode, and local best scores.",
   "requestFramePermissions": []
 }

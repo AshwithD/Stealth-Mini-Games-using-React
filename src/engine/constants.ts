@@ -39,7 +39,7 @@ export type GameKey = '1' | '2' | '3' | '4' | '5' | '6' | '7';
 export type IconKind =
   | 'snake'
   | 'type'
-  | 'grid'
+  | 'tictactoe'
   | 'flap'
   | 'memory'
   | 'react'
@@ -76,11 +76,11 @@ export const GAME_META: GameMeta[] = [
   },
   {
     key: '3',
-    name: '2048',
-    label: '2048',
-    icon: 'grid',
-    desc: 'Slide and merge tiles, reach 2048',
-    controls: 'WASD / Arrows · U undo · Esc menu',
+    name: 'TIC TAC',
+    label: 'TIC TAC',
+    icon: 'tictactoe',
+    desc: 'Play X vs O against a Minimax AI',
+    controls: 'Click / 1–9 / Arrows · M difficulty · P pause · Esc menu',
   },
   {
     key: '4',

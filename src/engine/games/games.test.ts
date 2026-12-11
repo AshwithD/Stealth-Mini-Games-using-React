@@ -11,12 +11,14 @@ import {
   BreakoutGame,
   createGame,
   FlapGame,
-  Game2048,
   MemoryGame,
   ReactionGame,
   SnakeGame,
+  TicTacToeGame,
   TypeRushGame,
 } from './index';
+import { checkTicWinner, chooseTicAiMove, Mark } from './ticTacToe';
+import { ALL_WORDS, WORD_PACKS } from './wordBank';
 import { GAME_META } from '../constants';
 
 test('storage records higher-is-better and lower-is-better best scores accurately', () => {
@@ -107,42 +109,47 @@ test('Type Rush completes words containing t, p, and q without issues and counts
   assert.equal(tr2.over, true);
 });
 
-test('2048 clears old cells cleanly on slide, tracks 2048 win on merge, and restores exact state on undo', () => {
-  const g = new Game2048();
-  g.grid = [
-    [0, 0, 2, 2],
-    [0, 0, 0, 0],
-    [0, 0, 0, 0],
-    [0, 0, 0, 0],
-  ];
-  g.score = 0;
-  g.maxTile = 2;
+test('Tic-Tac-Toe detects wins/draws and Hard Minimax AI is provably unbeatable', () => {
+  assert.equal(checkTicWinner(['X', 'X', 'X', null, null, null, null, null, null]).winner, 'X');
+  assert.equal(checkTicWinner(['O', null, null, null, 'O', null, null, null, 'O']).winner, 'O');
+  assert.equal(checkTicWinner(['X', 'O', 'X', 'X', 'O', 'O', 'O', 'X', 'X']).winner, 'draw');
 
-  const moved = g.move(0, -1); // slide left
-  assert.equal(moved, true);
-  assert.equal(g.grid[0][0], 4);
-  assert.equal(g.score, 4);
-  // Total non-zero tiles should be exactly 2 (the merged 4 + 1 spawned tile), proving no ghost tiles left behind
-  const nonZeroCount = g.grid.flat().filter((v) => v > 0).length;
-  assert.equal(nonZeroCount, 2);
+  // Must take immediate winning move
+  const winMove = chooseTicAiMove(['O', 'O', null, 'X', 'X', null, null, null, null], 'O', 'hard');
+  assert.equal(winMove, 2);
 
-  // Undo restores exact grid and score
-  assert.equal(g.undo(), true);
-  assert.deepEqual(g.grid[0], [0, 0, 2, 2]);
-  assert.equal(g.score, 0);
+  // Must block immediate human win
+  const blockMove = chooseTicAiMove(['X', 'X', null, 'O', null, null, null, null, null], 'O', 'hard');
+  assert.equal(blockMove, 2);
 
-  // Reaching 2048 via merge triggers won = true
-  g.grid = [
-    [1024, 1024, 0, 0],
-    [0, 0, 0, 0],
-    [0, 0, 0, 0],
-    [0, 0, 0, 0],
-  ];
-  g.maxTile = 1024;
-  g.won = false;
-  g.move(0, -1);
-  assert.equal(g.maxTile, 2048);
-  assert.equal(g.won, true);
+  // Exhaustive verification: Hard AI ('O') never loses to any human ('X') move sequence
+  const verifyUnbeatable = (board: Mark[], turn: 'X' | 'O') => {
+    const res = checkTicWinner(board);
+    if (res.winner !== null) {
+      assert.notEqual(res.winner, 'X', `Hard AI lost on board ${JSON.stringify(board)}`);
+      return;
+    }
+    if (turn === 'X') {
+      for (let i = 0; i < 9; i++) {
+        if (board[i] !== null) continue;
+        board[i] = 'X';
+        verifyUnbeatable(board, 'O');
+        board[i] = null;
+      }
+    } else {
+      const move = chooseTicAiMove(board, 'O', 'hard', () => 0);
+      assert.ok(move >= 0 && board[move] === null);
+      board[move] = 'O';
+      verifyUnbeatable(board, 'X');
+      board[move] = null;
+    }
+  };
+  // Test human opening on center, corner, and edge (covers all board symmetries)
+  for (const first of [0, 1, 4]) {
+    const b: Mark[] = Array(9).fill(null);
+    b[first] = 'X';
+    verifyUnbeatable(b, 'O');
+  }
 });
 
 test('Flappy respects start grace, spawns pipes continuously, and ends without input', () => {
@@ -246,21 +253,41 @@ test('Type Rush deals a fresh word on timeout instead of repeating the same word
   assert.equal(tr.over, false);
 });
 
-test('2048 records both merging source tiles as underlay animations beneath the merged pop', () => {
-  const g = new Game2048();
-  g.grid = [
-    [2, 0, 2, 0],
-    [0, 0, 0, 0],
-    [0, 0, 0, 0],
-    [0, 0, 0, 0],
-  ];
-  g.move(0, -1);
-  assert.ok(g.anim);
-  const underlays = g.anim.tiles.filter((t) => t.underlay);
-  const merges = g.anim.tiles.filter((t) => t.merge);
-  assert.equal(underlays.length, 2);
-  assert.equal(merges.length, 1);
-  assert.equal(merges[0].value, 4);
+test('TicTacToeGame plays rounds, cycles difficulty, scores player wins, and ends on AI win', () => {
+  const g = new TicTacToeGame();
+  assert.equal(g.difficulty, 'med');
+  g.handleKeyDown({ key: 'm', code: 'KeyM' });
+  assert.equal(g.difficulty, 'hard');
+  g.handleKeyDown({ key: 'm', code: 'KeyM' });
+  assert.equal(g.difficulty, 'easy');
+
+  // Human places X in center, AI replies with O after update
+  assert.equal(g.placeHumanMove(4), true);
+  assert.equal(g.board[4], 'X');
+  assert.equal(g.turn, 'O');
+  g.update(0.4);
+  assert.equal(g.board.filter((c) => c === 'O').length, 1);
+  assert.equal(g.turn, 'X');
+
+  // Simulated player win scores points and advances to next round
+  g.startRound('X');
+  g.board = ['X', 'X', null, 'O', 'O', null, null, null, null];
+  g.placeHumanMove(2);
+  assert.equal(g.roundOutcome, 'X');
+  assert.equal(g.wins, 1);
+  assert.ok(g.score > 0);
+  g.update(1.1);
+  assert.equal(g.roundOutcome, null);
+  assert.equal(g.over, false);
+
+  // Simulated AI win triggers game over after showcase delay
+  g.startRound('O');
+  g.board = ['O', 'O', null, 'X', 'X', null, null, null, null];
+  g.difficulty = 'hard';
+  g.executeAiMove();
+  assert.equal(g.roundOutcome, 'O');
+  g.update(0.8);
+  assert.equal(g.over, true);
 });
 
 test('Flappy constrains consecutive pipe gapY deltas for fair playability', () => {
@@ -325,14 +352,20 @@ test('Breakout supports continuous held-key movement and prevents near-horizonta
   assert.ok(Math.abs(b.vy) >= b.speed * 0.25);
 });
 
-test('Type Rush rotates themed word sets across sessions and avoids repeating words within a session', () => {
+test('Word bank provides 2,000+ clean offline words across 8 themed packs and Type Rush avoids repeats', () => {
+  assert.equal(WORD_PACKS.length, 8);
+  assert.ok(ALL_WORDS.length >= 2000, `Expected >= 2000 unique words, got ${ALL_WORDS.length}`);
+  for (const w of ALL_WORDS) {
+    assert.match(w, /^[a-z]{3,8}$/, `Invalid word in bank: "${w}"`);
+  }
+
   const s1 = new TypeRushGame();
   const s2 = new TypeRushGame();
   assert.notEqual(s1.themeLabel, s2.themeLabel);
   assert.notEqual(s1.word, s2.word);
 
   const seen = new Set<string>([s1.word]);
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 200; i++) {
     for (const ch of s1.word) {
       s1.handleKeyDown({ key: ch, code: `Key${ch.toUpperCase()}` });
     }

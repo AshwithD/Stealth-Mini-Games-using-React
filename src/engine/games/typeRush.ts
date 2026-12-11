@@ -2,89 +2,50 @@ import { CANVAS, COLORS } from '../constants';
 import { clearCanvas, drawBevelRect, drawDotRow, drawRoundRect, drawText } from '../canvasHelpers';
 import { EffectsPool } from '../effects';
 import { GameEndRecord, GameInputKey, MiniGame } from './types';
+import { ALL_WORDS, WORD_PACKS } from './wordBank';
 
-interface WordSet {
-  label: string;
-  easy: string[];
-  medium: string[];
-  hard: string[];
+export const WORDS: string[] = ALL_WORDS;
+
+const SESSION_STORAGE_KEY = 'stealth_type_session_v2';
+const HISTORY_STORAGE_KEY = 'stealth_type_history_v2';
+const MAX_PERSISTED_HISTORY = 400;
+
+let sessionCursor = -1;
+let memoryRecentHistory: string[] = [];
+
+function loadRecentHistory(): string[] {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((w): w is string => typeof w === 'string').slice(-MAX_PERSISTED_HISTORY);
+        }
+      }
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return [...memoryRecentHistory];
 }
 
-const WORD_SETS: WordSet[] = [
-  {
-    label: 'WORK',
-    easy: [
-      'mail', 'memo', 'task', 'plan', 'note', 'list', 'desk', 'team',
-      'lead', 'goal', 'deal', 'rate', 'cost', 'fund', 'risk', 'item',
-      'week', 'hour', 'form', 'file', 'copy', 'send', 'read', 'work',
-    ],
-    medium: [
-      'draft', 'brief', 'chart', 'graph', 'audit', 'quota', 'bonus', 'index',
-      'scope', 'sheet', 'slide', 'notes', 'staff', 'brand', 'share', 'pitch',
-    ],
-    hard: [
-      'report', 'ledger', 'budget', 'metric', 'review', 'margin', 'profit',
-      'agenda', 'client', 'vendor', 'invoice', 'summary', 'revenue', 'sprint',
-    ],
-  },
-  {
-    label: 'DEV',
-    easy: [
-      'code', 'bash', 'node', 'rust', 'json', 'yaml', 'lint', 'pipe',
-      'hook', 'flag', 'port', 'host', 'ping', 'curl', 'diff', 'fork',
-      'pull', 'push', 'repo', 'tree', 'hash', 'auth', 'cron', 'loop',
-    ],
-    medium: [
-      'build', 'merge', 'stack', 'debug', 'patch', 'query', 'cache', 'parse',
-      'route', 'async', 'await', 'proxy', 'token', 'frame', 'pixel', 'array',
-    ],
-    hard: [
-      'module', 'bundle', 'deploy', 'docker', 'binary', 'syntax', 'kernel',
-      'socket', 'thread', 'buffer', 'stream', 'schema', 'router', 'render',
-    ],
-  },
-  {
-    label: 'COSMOS',
-    easy: [
-      'byte', 'chip', 'core', 'volt', 'watt', 'scan', 'beam', 'halo',
-      'nova', 'star', 'moon', 'mars', 'void', 'warp', 'flux', 'atom',
-      'glow', 'dust', 'dawn', 'dusk', 'echo', 'axis', 'zero', 'link',
-    ],
-    medium: [
-      'orbit', 'comet', 'solar', 'lunar', 'pulse', 'radar', 'sonar', 'laser',
-      'drone', 'cyber', 'vault', 'cloak', 'flare', 'spark', 'phase', 'ionix',
-    ],
-    hard: [
-      'beacon', 'signal', 'plasma', 'photon', 'nebula', 'cosmos', 'quasar',
-      'galaxy', 'meteor', 'rocket', 'shield', 'sensor', 'cipher', 'vector',
-    ],
-  },
-  {
-    label: 'ARCADE',
-    easy: [
-      'play', 'game', 'jump', 'dash', 'spin', 'flip', 'snap', 'flow',
-      'wave', 'wind', 'rain', 'snow', 'fire', 'leaf', 'peak', 'path',
-      'road', 'gate', 'lock', 'ring', 'coin', 'ruby', 'mint', 'sage',
-    ],
-    medium: [
-      'drift', 'swift', 'vivid', 'crisp', 'focus', 'quiet', 'blend', 'craft',
-      'chase', 'dodge', 'quest', 'flame', 'storm', 'frost', 'amber', 'slate',
-    ],
-    hard: [
-      'arcade', 'combo', 'streak', 'turbo', 'launch', 'bounce', 'reflex',
-      'sprint', 'trophy', 'legend', 'target', 'spirit', 'beacon', 'knight',
-    ],
-  },
-];
-
-// Deduplicated master list of all words across all sets
-export const WORDS: string[] = Array.from(
-  new Set(WORD_SETS.flatMap((s) => [...s.easy, ...s.medium, ...s.hard]))
-);
-
-const SESSION_STORAGE_KEY = 'stealth_type_session_v1';
-let sessionCursor = -1;
-const recentAcrossSessions: string[] = [];
+function recordPlayedWord(word: string): void {
+  memoryRecentHistory.push(word);
+  if (memoryRecentHistory.length > MAX_PERSISTED_HISTORY) {
+    memoryRecentHistory.shift();
+  }
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const current = loadRecentHistory();
+      current.push(word);
+      const trimmed = current.slice(-MAX_PERSISTED_HISTORY);
+      window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(trimmed));
+    }
+  } catch {
+    // Ignore storage write errors
+  }
+}
 
 function nextSessionThemeIndex(): number {
   let storedIdx = sessionCursor;
@@ -95,7 +56,7 @@ function nextSessionThemeIndex(): number {
         const parsed = Number.parseInt(raw, 10);
         if (Number.isFinite(parsed)) storedIdx = parsed;
       }
-      const next = (storedIdx + 1) % WORD_SETS.length;
+      const next = (storedIdx + 1) % WORD_PACKS.length;
       window.localStorage.setItem(SESSION_STORAGE_KEY, String(next));
       sessionCursor = next;
       return next;
@@ -103,7 +64,7 @@ function nextSessionThemeIndex(): number {
   } catch {
     // Ignore storage access errors in restricted environments
   }
-  sessionCursor = (sessionCursor + 1) % WORD_SETS.length;
+  sessionCursor = (sessionCursor + 1) % WORD_PACKS.length;
   return sessionCursor;
 }
 
@@ -116,13 +77,20 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
+function prioritizeFresh(words: string[], recentSet: Set<string>): string[] {
+  const fresh = shuffle(words.filter((w) => !recentSet.has(w)));
+  const older = shuffle(words.filter((w) => recentSet.has(w)));
+  // pop() reads from the end of the array, so fresh words sit at the top
+  return [...older, ...fresh];
+}
+
 export class TypeRushGame implements MiniGame {
   readonly key = '2' as const;
   readonly name = 'TYPE';
   readonly acceptsTyping = true;
 
-  static readonly MIN_TIME = 1.85;
-  static readonly START_TIME = 3.6;
+  static readonly MIN_TIME = 1.9;
+  static readonly START_TIME = 3.7;
 
   themeLabel = 'WORK';
   pool: string[] = [];
@@ -152,25 +120,34 @@ export class TypeRushGame implements MiniGame {
 
   reset(): void {
     const themeIdx = nextSessionThemeIndex();
-    const theme = WORD_SETS[themeIdx];
+    const theme = WORD_PACKS[themeIdx];
     this.themeLabel = theme.label;
 
     this.usedThisSession.clear();
+    const recentSet = new Set(loadRecentHistory());
 
-    // Filter out recently played words from previous sessions for the initial easy queue
-    const recentSet = new Set(recentAcrossSessions);
-    const freshEasy = shuffle(theme.easy.filter((w) => !recentSet.has(w)));
-    const fallbackEasy = shuffle(theme.easy.filter((w) => recentSet.has(w)));
-    const easyDeck = [...fallbackEasy, ...freshEasy]; // pop() takes from end, so freshEasy comes first!
+    // Build tiered progression for the active theme:
+    // pop() consumes from end -> easy words first, then medium, then hard
+    const easyDeck = prioritizeFresh(theme.easy, recentSet);
+    const mediumDeck = prioritizeFresh(theme.medium, recentSet);
+    const hardDeck = prioritizeFresh(theme.hard, recentSet);
 
-    const medHardDeck = shuffle([...theme.hard, ...theme.medium]);
-    // Primary session pool: pop() reads from the end -> easyDeck first, then med/hard
-    this.pool = [...medHardDeck, ...easyDeck];
+    // Interleave medium + hard slightly while keeping a crisp warm-up of 14 easy words first
+    const warmup = easyDeck.splice(-14);
+    const remainingTheme = [
+      ...hardDeck,
+      ...prioritizeFresh([...easyDeck, ...mediumDeck], recentSet),
+      ...warmup,
+    ];
+    this.pool = remainingTheme;
 
-    // Secondary pool: remaining sets shuffled in case player completes all words in primary set
-    const otherSets = WORD_SETS.filter((_, i) => i !== themeIdx);
-    const otherWords = shuffle(otherSets.flatMap((s) => [...s.easy, ...s.medium, ...s.hard]));
-    this.backupPool = otherWords;
+    // Backup pool contains every word from all other 7 themed packs (~2,000+ total)
+    const otherWords = WORD_PACKS.filter((_, i) => i !== themeIdx).flatMap((p) => [
+      ...p.easy,
+      ...p.medium,
+      ...p.hard,
+    ]);
+    this.backupPool = prioritizeFresh(otherWords, recentSet);
 
     this.score = 0;
     this.combo = 0;
@@ -206,7 +183,7 @@ export class TypeRushGame implements MiniGame {
       }
     }
 
-    // Only recycle after every single word across all 4 sets has been played in this session
+    // Only recycle after exhausting all 2,000+ words in a single session
     if (!picked) {
       this.usedThisSession.clear();
       this.pool = shuffle(WORDS);
@@ -214,17 +191,14 @@ export class TypeRushGame implements MiniGame {
     }
 
     this.usedThisSession.add(picked);
-    recentAcrossSessions.push(picked);
-    if (recentAcrossSessions.length > 36) {
-      recentAcrossSessions.shift();
-    }
+    recordPlayedWord(picked);
 
     this.word = picked;
     this.progress = 0;
-    const lengthBonus = Math.max(0, (this.word.length - 4) * 0.28);
+    const lengthBonus = Math.max(0, (this.word.length - 4) * 0.32);
     this.timeLeft = Math.max(
       TypeRushGame.MIN_TIME,
-      TypeRushGame.START_TIME + lengthBonus - this.score * 0.0055
+      TypeRushGame.START_TIME + lengthBonus - this.score * 0.005
     );
     this.timeTotal = this.timeLeft;
   }
@@ -319,14 +293,14 @@ export class TypeRushGame implements MiniGame {
 
     // Recessed word panel
     const panelBorder = this.flash > 0 ? COLORS.RED : COLORS.BORDER_DIM;
-    drawRoundRect(ctx, 18, 114, CANVAS - 36, 134, 20, '#1f232c', panelBorder, 2);
+    drawRoundRect(ctx, 16, 114, CANVAS - 32, 134, 20, '#1f232c', panelBorder, 2);
 
-    // Keycap tiles per letter
+    // Keycap tiles per letter (cleanly sized for 3..8 letters)
     const letters = this.word.split('');
     const count = letters.length;
-    const capGap = count >= 6 ? 5 : 8;
-    const capW = Math.min(52, Math.floor((CANVAS - 62 - (count - 1) * capGap) / count));
-    const capH = 56;
+    const capGap = count >= 7 ? 4 : count >= 6 ? 5 : 8;
+    const capW = Math.min(52, Math.floor((CANVAS - 54 - (count - 1) * capGap) / count));
+    const capH = count >= 7 ? 52 : 56;
     const totalW = count * capW + (count - 1) * capGap;
     let lx = (CANVAS - totalW) / 2;
     const ly = 181 - capH / 2;
@@ -343,7 +317,7 @@ export class TypeRushGame implements MiniGame {
           : active
             ? '#2d3545'
             : COLORS.PANEL;
-      drawBevelRect(ctx, lx, ly, capW, capH, 9, fill);
+      drawBevelRect(ctx, lx, ly, capW, capH, count >= 7 ? 7 : 9, fill);
 
       if (active) {
         drawRoundRect(
@@ -352,7 +326,7 @@ export class TypeRushGame implements MiniGame {
           ly,
           capW,
           capH,
-          9,
+          count >= 7 ? 7 : 9,
           undefined,
           err ? COLORS.RED : COLORS.ACCENT,
           2.2
@@ -361,14 +335,14 @@ export class TypeRushGame implements MiniGame {
         const caretPulse = 0.55 + 0.45 * Math.sin(this.elapsed * 9);
         ctx.save();
         ctx.globalAlpha = caretPulse;
-        drawRoundRect(ctx, lx + 6, ly + capH - 8, capW - 12, 3, 1.5, err ? COLORS.RED : COLORS.ACCENT);
+        drawRoundRect(ctx, lx + 5, ly + capH - 8, capW - 10, 3, 1.5, err ? COLORS.RED : COLORS.ACCENT);
         ctx.restore();
       } else if (done) {
-        drawRoundRect(ctx, lx, ly, capW, capH, 9, undefined, COLORS.GREEN, 1.8);
+        drawRoundRect(ctx, lx, ly, capW, capH, count >= 7 ? 7 : 9, undefined, COLORS.GREEN, 1.8);
       }
 
       const textColor = done ? COLORS.GREEN : err ? COLORS.RED : COLORS.FG;
-      const fontSize = capW >= 46 ? 34 : capW >= 36 ? 27 : 22;
+      const fontSize = capW >= 46 ? 34 : capW >= 38 ? 27 : capW >= 32 ? 23 : 20;
       drawText(ctx, letters[i], lx + capW / 2, ly + capH / 2 - 1, fontSize, textColor, {
         bold: true,
         align: 'center',

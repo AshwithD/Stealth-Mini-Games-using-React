@@ -2,7 +2,7 @@ import { GameKey } from '../constants';
 import { MiniGame } from './types';
 import { SnakeGame } from './snake';
 import { TypeRushGame } from './typeRush';
-import { Game2048 } from './game2048';
+import { TicTacToeGame } from './ticTacToe';
 import { FlapGame } from './flap';
 import { MemoryGame } from './memory';
 import { ReactionGame } from './reaction';
@@ -15,7 +15,7 @@ export function createGame(key: GameKey): MiniGame {
     case '2':
       return new TypeRushGame();
     case '3':
-      return new Game2048();
+      return new TicTacToeGame();
     case '4':
       return new FlapGame();
     case '5':
@@ -30,7 +30,7 @@ export function createGame(key: GameKey): MiniGame {
 export {
   SnakeGame,
   TypeRushGame,
-  Game2048,
+  TicTacToeGame,
   FlapGame,
   MemoryGame,
   ReactionGame,

@@ -37,8 +37,8 @@ Launch any game instantly from the `3×3` grid or by pressing keys `1`–`9`:
 | Key | Game | Highlights | Controls |
 |:---:|------|------------|----------|
 | `1` | **Snake** | 2-move corner input queue, golden bonus fruit, `WRAP` / `WALLS` arena modes | `WASD` / `Arrows` · `M` mode · `P` pause |
-| `2` | **Type Rush** | 4 rotating themed word sets (~180+ words, zero repeats), beveled keycaps, error shake | Type `A–Z` |
-| `3` | **2048** | Smooth dual-tile merge animations, 20-step undo history, endless play past 2048 | `WASD` / `Arrows` · `U` undo |
+| `2` | **Type Rush** | 6,000+ offline words across 8 rotating themed packs, persistent anti-repeat history | Type `A–Z` |
+| `3` | **Tic-Tac-Toe** | X vs O against built-in alpha-beta Minimax AI (`EASY` / `MED` / `HARD`), streak scoring | `Click` / `1–9` / `Arrows` · `M` difficulty |
 | `4` | **Flap** | Twinkling sky, scrolling hills, shaded lipped pipes, constrained fair gap jumps | `Space` / `↑` / `W` / `Click` · `P` pause |
 | `5` | **Memory** | 3D horizontal flip animations, 8 distinct color-coded glyphs, instant mismatch clear | `Click` cards · `P` pause |
 | `6` | **Reaction** | Radar crosshair arena, radial timer arc, millisecond tracking, misclick timer penalty | `Click` target · `P` pause |
@@ -101,7 +101,7 @@ release\StealthMiniGames.exe
 ## Development & Verification
 
 ```bash
-# Run game logic & storage unit tests (16 tests)
+# Run game logic & storage unit tests (17 tests)
 npx --yes tsx --test src/engine/games/games.test.ts
 
 # Type-check with TypeScript
