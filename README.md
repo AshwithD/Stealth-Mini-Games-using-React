@@ -67,7 +67,7 @@ Launch any game instantly from the `3×3` grid or by pressing keys `1`–`9`:
 **Prerequisites:** [Node.js](https://nodejs.org/) (v18+ recommended)
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/AshwithD/Stealth-Mini-Games-using-React
 cd stealth-mini-games
 npm install
 npm run dev
