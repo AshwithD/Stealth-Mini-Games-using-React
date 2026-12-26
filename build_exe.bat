@@ -22,7 +22,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-if not exist "node_modules" (
+if not exist "node_modules\.bin\vite.cmd" (
     echo [1/5] Installing web app dependencies...
     call npm install --no-audit --no-fund
     if errorlevel 1 goto :fail
@@ -55,6 +55,13 @@ if not exist "node_modules\electron" (
     )
 ) else if not exist "node_modules\rcedit" (
     echo [4/5] Installing icon tool ^(rcedit^)...
+    call npm install --no-audit --no-fund
+    if errorlevel 1 (
+        popd
+        goto :fail
+    )
+) else if not exist "node_modules\.bin\electron-builder.cmd" (
+    echo [4/5] Installing Electron Builder...
     call npm install --no-audit --no-fund
     if errorlevel 1 (
         popd
