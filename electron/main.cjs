@@ -2,7 +2,7 @@ const path = require('node:path');
 const { app, BrowserWindow, ipcMain, Menu, screen } = require('electron');
 
 const INITIAL_WIDTH = 122;
-const INITIAL_HEIGHT = 154;
+const INITIAL_HEIGHT = 146;
 
 let mainWindow = null;
 let dragState = null;

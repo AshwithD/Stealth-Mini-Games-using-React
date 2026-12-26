@@ -64,7 +64,7 @@ Most games want your whole screen, loud sound effects, and heavy launchers. **St
 | | Feature | What You Get |
 |:---:|---------|--------------|
 | 🔇 | **100% Silent** | Zero Web Audio, zero chimes, and Chromium audio muted at the Electron level. |
-| 📐 | **3 cm Corner Mode** | Launches compact in the bottom-left corner (`~3×3 cm`) and toggles smoothly to `360×360` with one click. |
+| 📐 | **3 cm Corner Mode** | Launches compact (`114×114 px`) with a slim fixed mobile-style bottom nav bar (`⏸` `≡` `↗`) — never covers cards or jumps when starting a game. |
 | 🖱️ | **Drag Anywhere** | Grab any spot to move the frameless window freely across your desktop or viewport without breaking clicks. |
 | ⚡ | **Instant Hide & Quit** | Press `9` / `Esc` / right-click to collapse into a tiny corner dot (`●`), or press **`~`** from anywhere to exit immediately. |
 | 🎨 | **2× HiDPI Canvas** | Crisp Retina/HiDPI rendering with beveled tiles, smooth animations, particle bursts, popups, and screen shake. |
