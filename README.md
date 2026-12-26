@@ -1,50 +1,95 @@
 <div align="center">
 
+<img src="assets/icon.png" alt="Stealth Mini Games Icon" width="96" height="96" />
+
 # Stealth Mini Games
 
-**Seven crisp arcade mini-games inside a silent, borderless, draggable `360×360` — or `3 cm` corner — window.**
+**7 crisp arcade mini-games inside a 100% silent, frameless, draggable corner window.**  
+Starts compact at **3 cm stealth size** in the bottom-left corner, expands to **360×360**, and hides or closes in a single keystroke.
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Electron](https://img.shields.io/badge/Windows_.exe-Electron-47848F?style=flat-square&logo=electron&logoColor=white)](#-build-a-portable-windows-exe)
-[![Audio](https://img.shields.io/badge/Audio-100%25_Silent-2ea858?style=flat-square)](#-why-stealth-mini-games)
+<p>
+  <a href="https://github.com/AshwithD/Stealth-Mini-Games-using-React/releases/latest/download/StealthMiniGames.exe">
+    <img src="https://img.shields.io/badge/Download_for_Windows-StealthMiniGames.exe-2563EB?style=for-the-badge&logo=windows&logoColor=white" alt="Download StealthMiniGames.exe for Windows" />
+  </a>
+  <a href="https://github.com/AshwithD/Stealth-Mini-Games-using-React/releases/latest">
+    <img src="https://img.shields.io/github/v/release/AshwithD/Stealth-Mini-Games-using-React?style=for-the-badge&label=Latest&color=1f2937" alt="Latest Release" />
+  </a>
+</p>
 
-[Quick Start](#-run-in-the-browser) · [7 Included Games](#-the-7-games) · [Stealth Controls](#-stealth-controls) · [Build Windows `.exe`](#-build-a-portable-windows-exe)
+<p>
+  <a href="https://github.com/AshwithD/Stealth-Mini-Games-using-React/actions/workflows/build-exe.yml">
+    <img src="https://github.com/AshwithD/Stealth-Mini-Games-using-React/actions/workflows/build-exe.yml/badge.svg" alt="Build Windows EXE Status" />
+  </a>
+  <img src="https://img.shields.io/badge/Audio-100%25_Silent-2ea858?style=flat-square" alt="100% Silent" />
+  <img src="https://img.shields.io/badge/Offline-Zero_Downloads-0ea5e9?style=flat-square" alt="100% Offline" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.8" />
+  <img src="https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 6" />
+  <img src="https://img.shields.io/badge/Electron-Portable_x64-47848F?style=flat-square&logo=electron&logoColor=white" alt="Electron" />
+</p>
+
+**[Download `.exe`](#-download-windows-exe)** · **[Features](#-why-stealth-mini-games)** · **[The 7 Games](#-the-7-games)** · **[Controls](#-stealth-controls)** · **[Run Locally](#-run-in-the-browser)** · **[Build Yourself](#-build-the-exe-yourself)**
 
 </div>
 
 ---
 
+## Download Windows `.exe`
+
+No installer. No Node.js. No browser tabs. Just download one portable file and double-click to play:
+
+<div align="center">
+
+[![Download StealthMiniGames.exe](https://img.shields.io/badge/⬇_DOWNLOAD_STEALTHMINIGAMES.EXE-Portable_Windows_x64-16a34a?style=for-the-badge)](https://github.com/AshwithD/Stealth-Mini-Games-using-React/releases/latest/download/StealthMiniGames.exe)
+
+<sub>Always points to the latest GitHub Release built automatically by GitHub Actions · You can also browse <a href="https://github.com/AshwithD/Stealth-Mini-Games-using-React/releases">all releases</a> or grab the latest <a href="https://github.com/AshwithD/Stealth-Mini-Games-using-React/actions/workflows/build-exe.yml">workflow artifact</a>.</sub>
+
+</div>
+
+> **First launch note:** Because this portable app is unsigned (free open-source build), Windows SmartScreen may show *"Windows protected your PC"*. Click **More info → Run anyway** to launch.
+
+---
+
 ## Why Stealth Mini Games?
 
-Most browser and desktop games demand a full screen, loud sound effects, and heavy menus. **Stealth Mini Games** is built as a tiny, distraction-free desk companion:
+Most games want your whole screen, loud sound effects, and heavy launchers. **Stealth Mini Games** is engineered to stay tiny, quiet, and instant:
 
-- **100% Silent by Design** — Zero Web Audio, zero notification chimes, and Chromium audio muted in the desktop build.
-- **3 cm Corner Mode (`114×114 px`)** — Shrinks into a tiny bottom-left widget (~3 cm) with a single click, or expands back to a crisp `360×360` view anytime.
-- **Drag Anywhere** — Grab any part of the window (without breaking clicks or hover controls) to reposition it across your browser viewport or Windows desktop.
-- **Instant Hide** — Press `9`, hit `Esc` on the menu, or **right-click anywhere** to collapse into a minimal corner dot (`●`).
-- **2× HiDPI Canvas Graphics** — Smooth animations, particle bursts, floating score popups, screen shake, beveled tiles, and crisp Retina/HiDPI rendering.
-- **Persistent Local Stats** — Tracks your personal bests, games played, wins, and total score in `localStorage` with zero accounts or telemetry.
+| | Feature | What You Get |
+|:---:|---------|--------------|
+| 🔇 | **100% Silent** | Zero Web Audio, zero chimes, and Chromium audio muted at the Electron level. |
+| 📐 | **3 cm Corner Mode** | Launches compact in the bottom-left corner (`~3×3 cm`) and toggles smoothly to `360×360` with one click. |
+| 🖱️ | **Drag Anywhere** | Grab any spot to move the frameless window freely across your desktop or viewport without breaking clicks. |
+| ⚡ | **Instant Hide & Quit** | Press `9` / `Esc` / right-click to collapse into a tiny corner dot (`●`), or press **`~`** from anywhere to exit immediately. |
+| 🎨 | **2× HiDPI Canvas** | Crisp Retina/HiDPI rendering with beveled tiles, smooth animations, particle bursts, popups, and screen shake. |
+| 🧠 | **100% Offline & Private** | Local `localStorage` stats, 6,000+ built-in words, and an instant built-in Minimax AI — zero accounts, telemetry, or network calls. |
 
 ---
 
 ## The 7 Games
 
-Launch any game instantly from the `3×3` grid or by pressing keys `1`–`9`:
+Instant `3×3` grid launcher — click any tile or press **`1`–`9`**:
+
+```text
+┌───────────┬───────────┬───────────┐
+│  1 SNAKE  │  2 TYPE   │ 3 TIC TAC │
+├───────────┼───────────┼───────────┤
+│  4 FLAP   │ 5 MEMORY  │  6 REACT  │
+├───────────┼───────────┼───────────┤
+│  7 BREAK  │  8 STATS  │  9 HIDE   │
+└───────────┴───────────┴───────────┘
+```
 
 | Key | Game | Highlights | Controls |
 |:---:|------|------------|----------|
 | `1` | **Snake** | 2-move corner input queue, golden bonus fruit, `WRAP` / `WALLS` arena modes | `WASD` / `Arrows` · `M` mode · `P` pause |
-| `2` | **Type Rush** | 6,000+ offline words across 8 rotating themed packs, persistent anti-repeat history | Type `A–Z` |
-| `3` | **Tic-Tac-Toe** | X vs O against built-in alpha-beta Minimax AI (`EASY` / `MED` / `HARD`), streak scoring | `Click` / `1–9` / `Arrows` · `M` difficulty |
+| `2` | **Type Rush** | **6,000+ offline English words** across 8 rotating themed packs with anti-repeat memory | Type `A–Z` |
+| `3` | **Tic-Tac-Toe** | X vs O against built-in alpha-beta **Minimax AI** (`EASY` / `MED` / unbeatable `HARD`) + streak scoring | `Click` / `1–9` / `Arrows` · `M` difficulty |
 | `4` | **Flap** | Twinkling sky, scrolling hills, shaded lipped pipes, constrained fair gap jumps | `Space` / `↑` / `W` / `Click` · `P` pause |
-| `5` | **Memory** | 3D horizontal flip animations, 8 distinct color-coded glyphs, instant mismatch clear | `Click` cards · `P` pause |
+| `5` | **Memory** | 3D horizontal flip animations, 8 color-coded glyphs, instant mismatch clear | `Click` cards · `P` pause |
 | `6` | **Reaction** | Radar crosshair arena, radial timer arc, millisecond tracking, misclick timer penalty | `Click` target · `P` pause |
-| `7` | **Breakout** | Sub-stepped collision physics, continuous held-key paddle, ball trail, rally combos | `Mouse` hover or `A`/`D` / `Arrows` · `Space` launch |
-| `8` | **Stats** | Personal bests (including fewest moves in Memory), plays, wins, and total score | `Esc` or `Back` |
-| `9` | **Hide** | Instant panic minimize into a tiny corner dot (`●`) | `9` · `Esc` (menu) · Right-click anywhere |
+| `7` | **Breakout** | Sub-stepped collision physics, held-key & mouse paddle, ball trail, rally combos | `Mouse` / `A`·`D` / `Arrows` · `Space` launch |
+| `8` | **Stats** | Personal bests (fewest moves in Memory, best ms in Reaction), plays, wins & total score | `Esc` or `Back` |
+| `9` | **Hide** | Instant panic minimize into a tiny corner dot (`●`) | `9` · `Esc` (menu) · Right-click |
 
 ---
 
@@ -52,23 +97,23 @@ Launch any game instantly from the `3×3` grid or by pressing keys `1`–`9`:
 
 | Action | Shortcut |
 |--------|----------|
-| Launch game / view stats | `1` – `8` or click tile |
+| Launch game / open stats | `1` – `8` or click tile |
 | Pause / Resume | `P` *(disabled in Type Rush so typing stays uninterrupted)* |
-| Return to menu (from game/stats) | `Esc` |
-| Instant Hide (collapse to `●`) | `9`, `Q`, `Esc` on menu, or **Right-click** anywhere |
-| **Directly Close Application** | **`~`** *(or `` ` `` Backquote key)* from any screen |
+| Return to menu (from game / stats) | `Esc` |
+| **Instant Hide** (collapse to `●`) | `9`, `Q`, `Esc` on menu, or **Right-click** anywhere |
 | Restore from hidden dot | Click `●` or press `Esc` / `Enter` / `Space` |
+| **Direct Close Application** | **`~`** *(or `` ` `` Backquote key)* from any screen |
 | Reposition window | Left-click and drag `> 6 px` anywhere on the widget |
 
 ---
 
 ## Run in the Browser
 
-**Prerequisites:** [Node.js](https://nodejs.org/) (v18+ recommended)
+**Prerequisite:** [Node.js](https://nodejs.org/) (LTS recommended)
 
 ```bash
-git clone https://github.com/AshwithD/Stealth-Mini-Games-using-React
-cd stealth-mini-games
+git clone https://github.com/AshwithD/Stealth-Mini-Games-using-React.git
+cd Stealth-Mini-Games-using-React
 npm install
 npm run dev
 ```
@@ -77,31 +122,32 @@ Open `http://localhost:3000` in your browser.
 
 ---
 
-## Build a Portable Windows `.exe`
+## Build the `.exe` Yourself
 
-Package the app into a standalone, frameless Windows desktop executable that runs natively at `360×360` (and resizes dynamically for `114×114` **3 cm Stealth** mode) with full drag-anywhere movement across your desktop:
+### Option A — Automated via GitHub Actions (Zero local setup)
+Every push to `main` (or tag `v*`) automatically runs [`.github/workflows/build-exe.yml`](.github/workflows/build-exe.yml) on a clean Windows runner:
+1. Installs dependencies, runs all unit tests, type-checks, and builds the web bundle.
+2. Packages Electron, embeds `assets/icon.ico` with `rcedit`, and builds `StealthMiniGames.exe`.
+3. Uploads the `.exe` as a workflow artifact and publishes it to **GitHub Releases** so the download button above stays up to date.
 
-1. Ensure [Node.js](https://nodejs.org/) is installed on Windows.
-2. Double-click **`build_exe.bat`** (or run it in Command Prompt):
+> You can also trigger a fresh build anytime from the **Actions → Build Windows EXE → Run workflow** button.  
+> *(For automatic release publishing on a fork, enable **Settings → Actions → General → Workflow permissions → Read and write permissions**.)*
+
+### Option B — One-click local build on Windows
+Only **[Node.js LTS](https://nodejs.org/)** is required — `build_exe.bat` automatically downloads `npm` packages, React, Vite, Electron, `electron-builder`, and `rcedit` locally inside the project folder on first run (and recovers cleanly if an install is interrupted):
 
 ```bat
 build_exe.bat
 ```
 
-3. Launch the generated executable:
-
-```text
-release\StealthMiniGames.exe
-```
-
-> **Note:** The first build downloads Electron and `electron-builder` inside `desktop/`. Subsequent builds reuse the cached binaries and complete in seconds.
+Output: **`release\StealthMiniGames.exe`**
 
 ---
 
 ## Development & Verification
 
 ```bash
-# Run game logic & storage unit tests (17 tests)
+# Run game logic, Minimax proof & word-bank unit tests (17 tests)
 npx --yes tsx --test src/engine/games/games.test.ts
 
 # Type-check with TypeScript
@@ -114,22 +160,30 @@ npm run build
 ### Project Structure
 
 ```text
-├── build_exe.bat              # One-click Windows portable .exe builder
+├── .github/workflows/
+│   └── build-exe.yml          # Automated Windows .exe build & GitHub Release workflow
+├── assets/
+│   ├── icon.ico               # Multi-size Windows executable & taskbar icon
+│   └── icon.png               # App icon used in window & README
+├── build_exe.bat              # One-click local Windows portable .exe builder
 ├── electron/
 │   ├── main.cjs               # Frameless transparent Electron window + OS drag/resize
 │   └── preload.cjs            # Safe IPC bridge (window.stealthDesktop)
 ├── desktop/
+│   ├── apply-icon.cjs         # Embeds icon.ico & metadata via rcedit
 │   └── package.json           # Electron Builder configuration (portable x64)
 └── src/
     ├── App.tsx                # Window shell, drag controller, stealth sizing, shortcuts
     ├── components/            # MenuGrid, GameCanvas (2× HiDPI), StatsView, GameIcon
-    └── engine/                # Shared canvas helpers, particle/shake EffectsPool, 7 games & tests
+    └── engine/                # Canvas helpers, particle/shake EffectsPool, 7 games, 6,055-word bank & tests
 ```
 
 ---
 
 <div align="center">
 
-If you find this useful for quick desk breaks, consider leaving a star on the repository!
+### Enjoy quick, silent desk breaks?
+
+**[Star this repo](https://github.com/AshwithD/Stealth-Mini-Games-using-React)** to support it · **[Download the latest `.exe`](https://github.com/AshwithD/Stealth-Mini-Games-using-React/releases/latest/download/StealthMiniGames.exe)** · **[Report a bug or suggest a game](https://github.com/AshwithD/Stealth-Mini-Games-using-React/issues)**
 
 </div>
