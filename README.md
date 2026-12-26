@@ -26,9 +26,16 @@ Starts compact at **3 cm stealth size** in the bottom-left corner, expands to **
   <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.8" />
   <img src="https://img.shields.io/badge/Vite-6-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 6" />
   <img src="https://img.shields.io/badge/Electron-Portable_x64-47848F?style=flat-square&logo=electron&logoColor=white" alt="Electron" />
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square" alt="MIT License" />
+  </a>
 </p>
 
 **[Download `.exe`](#-download-windows-exe)** · **[Features](#-why-stealth-mini-games)** · **[The 7 Games](#-the-7-games)** · **[Controls](#-stealth-controls)** · **[Run Locally](#-run-in-the-browser)** · **[Build Yourself](#-build-the-exe-yourself)**
+
+<br /><br />
+
+<img src="assets/demo.gif" alt="Stealth Mini Games Demo" width="600" />
 
 </div>
 
@@ -163,9 +170,11 @@ npm run build
 ├── .github/workflows/
 │   └── build-exe.yml          # Automated Windows .exe build & GitHub Release workflow
 ├── assets/
+│   ├── demo.gif               # Animated preview shown at the top of README
 │   ├── icon.ico               # Multi-size Windows executable & taskbar icon
 │   └── icon.png               # App icon used in window & README
 ├── build_exe.bat              # One-click local Windows portable .exe builder
+├── LICENSE                    # MIT License
 ├── electron/
 │   ├── main.cjs               # Frameless transparent Electron window + OS drag/resize
 │   └── preload.cjs            # Safe IPC bridge (window.stealthDesktop)
@@ -185,5 +194,7 @@ npm run build
 ### Enjoy quick, silent desk breaks?
 
 **[Star this repo](https://github.com/AshwithD/Stealth-Mini-Games-using-React)** to support it · **[Download the latest `.exe`](https://github.com/AshwithD/Stealth-Mini-Games-using-React/releases/latest/download/StealthMiniGames.exe)** · **[Report a bug or suggest a game](https://github.com/AshwithD/Stealth-Mini-Games-using-React/issues)**
+
+<sub>Released under the <a href="LICENSE">MIT License</a>.</sub>
 
 </div>
